@@ -79,12 +79,11 @@ export async function GET(request: NextRequest) {
               margin: 0,
               lineHeight: 1.05,
               letterSpacing: '-0.02em',
-              ...(isSiteCard && { gap: '48px' }),
             }}
           >
             {isSiteCard ? (
               <>
-                <span>SERP</span>
+                <span style={{ marginRight: '40px' }}>SERP</span>
                 <span style={{ fontStyle: 'italic', color: '#27457a' }}>Secrets</span>
               </>
             ) : (
