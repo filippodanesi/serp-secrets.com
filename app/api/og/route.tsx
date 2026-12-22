@@ -3,24 +3,25 @@ import type { NextRequest } from 'next/server'
 
 export const runtime = 'edge'
 
+const size = { width: 1200, height: 630 }
+
+// ImageResponse can't read the next/font files (woff2), so it needs its own TTFs.
 async function loadFonts() {
-  const [regular, semibold] = await Promise.all([
-    fetch('https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf').then(r => r.arrayBuffer()),
-    fetch('https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf').then(r => r.arrayBuffer()),
+  const [serif, serifItalic, geist] = await Promise.all([
+    fetch(new URL('./fonts/InstrumentSerif-Regular.ttf', import.meta.url)).then(r => r.arrayBuffer()),
+    fetch(new URL('./fonts/InstrumentSerif-Italic.ttf', import.meta.url)).then(r => r.arrayBuffer()),
+    fetch(new URL('./fonts/Geist-Regular.ttf', import.meta.url)).then(r => r.arrayBuffer()),
   ])
   return [
-    { name: 'Inter', data: regular, weight: 400 as const, style: 'normal' as const },
-    { name: 'Inter', data: semibold, weight: 600 as const, style: 'normal' as const },
+    { name: 'Instrument Serif', data: serif, weight: 400 as const, style: 'normal' as const },
+    { name: 'Instrument Serif', data: serifItalic, weight: 400 as const, style: 'italic' as const },
+    { name: 'Geist', data: geist, weight: 400 as const, style: 'normal' as const },
   ]
 }
 
-export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url)
-  const title = searchParams.get('title')
-  const fonts = await loadFonts()
-
-  const Logo = () => (
-    <svg width="20" height="20" viewBox="0 0 375 375" fill="#171717">
+function Logo() {
+  return (
+    <svg width="56" height="56" viewBox="0 0 375 375" fill="#27457a">
       <path d="M 196.519531 4.851562 L 178.949219 4.851562 L 178.949219 366.363281 L 196.519531 366.363281 Z" />
       <path d="M 369.726562 176.871094 L 5.769531 176.871094 L 5.769531 194.390625 L 369.726562 194.390625 Z" />
       <path d="M 65.238281 51.628906 L 52.804688 63.988281 L 310.128906 319.609375 L 322.617188 307.242188 Z" />
@@ -31,69 +32,20 @@ export async function GET(request: NextRequest) {
       <path d="M 127.839844 14.792969 L 111.535156 21.308594 L 247.367188 356.691406 L 263.671875 350.179688 Z" />
     </svg>
   )
+}
 
-  if (title) {
-    return new ImageResponse(
-      (
-        <div
-          style={{
-            height: '100%',
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            backgroundColor: '#ffffff',
-            padding: '80px',
-            fontFamily: 'Inter',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '14px',
-              borderLeft: '2px solid #e5e5e5',
-              paddingLeft: '28px',
-            }}
-          >
-            <p style={{ fontSize: 12, fontWeight: 400, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#737373', margin: 0 }}>
-              Blog
-            </p>
-            <h1
-              style={{
-                fontSize: title.length > 60 ? 38 : title.length > 40 ? 44 : 50,
-                fontWeight: 600,
-                color: '#171717',
-                margin: 0,
-                lineHeight: 1.3,
-                maxWidth: '950px',
-              }}
-            >
-              {title}
-            </h1>
-          </div>
-          <div
-            style={{
-              position: 'absolute',
-              bottom: '80px',
-              left: '80px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              fontSize: 13,
-              color: '#737373',
-            }}
-          >
-            <Logo />
-            <span style={{ color: '#171717', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: 11 }}>SERP Secrets</span>
-            <span style={{ color: '#e5e5e5' }}>·</span>
-            <span style={{ fontSize: 11, letterSpacing: '0.02em' }}>serp-secrets.com</span>
-          </div>
-        </div>
-      ),
-      { width: 1200, height: 630, fonts }
-    )
-  }
+function titleSize(title: string) {
+  if (title.length > 60) return 84
+  if (title.length > 40) return 96
+  if (title.length > 20) return 112
+  return 144
+}
+
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url)
+  const title = searchParams.get('title')
+  const fonts = await loadFonts()
+  const isSiteCard = !title || title === 'SERP Secrets'
 
   return new ImageResponse(
     (
@@ -103,45 +55,60 @@ export async function GET(request: NextRequest) {
           width: '100%',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'center',
-          backgroundColor: '#ffffff',
-          padding: '80px',
-          fontFamily: 'Inter',
+          justifyContent: 'space-between',
+          backgroundColor: '#fafafa',
+          color: '#686868',
+          fontFamily: 'Geist',
+          fontSize: 28,
+          padding: '64px 80px 56px',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '14px',
-            borderLeft: '2px solid #e5e5e5',
-            paddingLeft: '28px',
-          }}
-        >
-          <h1 style={{ fontSize: 28, fontWeight: 600, color: '#171717', margin: 0, lineHeight: 1.2, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-            SERP Secrets
-          </h1>
-          <p style={{ fontSize: 16, fontWeight: 400, color: '#737373', margin: 0, lineHeight: 1.6 }}>
-            Thoughts on SEO, AI, and the future of search.
-          </p>
-        </div>
-        <div
-          style={{
-            position: 'absolute',
-            bottom: '80px',
-            left: '80px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            fontSize: 13,
-            color: '#737373',
-          }}
-        >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Logo />
-          <span style={{ fontSize: 11, letterSpacing: '0.02em' }}>serp-secrets.com</span>
+          {title && <span>Blog</span>}
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <h1
+            style={{
+              display: 'flex',
+              fontFamily: 'Instrument Serif',
+              fontSize: isSiteCard ? 168 : titleSize(title),
+              fontWeight: 400,
+              color: '#171717',
+              margin: 0,
+              lineHeight: 1.05,
+              letterSpacing: '-0.02em',
+              ...(isSiteCard && { gap: '48px' }),
+            }}
+          >
+            {isSiteCard ? (
+              <>
+                <span>SERP</span>
+                <span style={{ fontStyle: 'italic', color: '#27457a' }}>Secrets</span>
+              </>
+            ) : (
+              title
+            )}
+          </h1>
+          {!title && (
+            <p style={{ fontSize: 36, margin: 0 }}>Thoughts on SEO, AI, and the future of search.</p>
+          )}
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            borderTop: '2px solid #e5e5e5',
+            paddingTop: '28px',
+          }}
+        >
+          {title && <span style={{ color: '#171717' }}>SERP Secrets</span>}
+          <span>serp-secrets.com</span>
         </div>
       </div>
     ),
-    { width: 1200, height: 630, fonts }
+    { ...size, fonts }
   )
 }

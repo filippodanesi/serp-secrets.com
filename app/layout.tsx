@@ -1,7 +1,19 @@
 import type { Metadata } from 'next'
+import { Geist, Instrument_Serif } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/react'
 import { siteUrl } from '@/lib/config'
 import './globals.css'
+
+const geist = Geist({
+  subsets: ['latin'],
+  variable: '--font-geist',
+})
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-instrument-serif',
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -64,9 +76,9 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${geist.variable} ${instrumentSerif.variable}`} suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
         <link rel="alternate" type="application/rss+xml" title="SERP Secrets" href="/feed.xml" />
       </head>
